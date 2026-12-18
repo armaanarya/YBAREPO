@@ -1,11 +1,4 @@
-'use client'
-
-import React from 'react'
-import { Badge } from '@/components/site/badge'
-import { BlurFade } from '@/components/ui/blur-fade'
-import { GlowCard } from '@/components/ui/glow-card'
-import { TiltCard } from '@/components/ui/tilt-card'
-import { T } from '@/lib/theme'
+import { IconArrowRight } from '@tabler/icons-react'
 
 const CONTACT_METHODS = [
   {
@@ -82,75 +75,48 @@ const CONTACT_METHODS = [
 
 export function ContactView() {
   return (
-    <div>
-      {/* Header */}
-      <section style={{ maxWidth: 1160, margin: '0 auto', padding: 'clamp(5rem,10vw,8rem) clamp(1.25rem,4vw,3rem) 0' }}>
-        <Badge>Get in Touch</Badge>
-        <h1 className="animate-fade-up" style={{ fontFamily: T.manrope, fontSize: 'clamp(2.5rem,5vw,3.75rem)', fontWeight: 800, color: T.dark, letterSpacing: '-0.025em', lineHeight: 1.06, marginTop: '1rem' }}>
-          We'd love to<br />hear from you.
-        </h1>
-        <p className="animate-fade-up-2" style={{ fontFamily: T.inter, fontSize: '1.0625rem', color: T.muted, lineHeight: 1.7, maxWidth: '48ch', marginTop: '1.25rem' }}>
-          Contact us with questions about membership or events. For partnerships and sponsorship, email us using the address below.
-        </p>
-      </section>
+    <section
+      aria-label="Contact methods"
+      className="mx-auto max-w-5xl px-4 pb-10 pt-[4.5rem] font-inter text-yba-dark sm:px-8 sm:py-28"
+    >
+      <h1 className="font-manrope text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+        Get in touch
+      </h1>
+      <p className="mt-1 text-sm leading-5 text-white/70 sm:mt-3 sm:text-lg">
+        Ask about membership or events. Email us for partnerships and sponsorships.
+      </p>
 
-      {/* Contact cards */}
-      <section aria-label="Contact methods" style={{ maxWidth: 1160, margin: '0 auto', padding: 'clamp(2.5rem,5vw,4rem) clamp(1.25rem,4vw,3rem) clamp(4rem,8vw,6rem)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '1.25rem' }}>
-          {CONTACT_METHODS.map((m, i) => (
-            <BlurFade key={m.label} inView delay={0.05 + i * 0.08} yOffset={12}>
-            <TiltCard maxTilt={6}>
-            <GlowCard
-              as="a"
+      <ul className="mt-4 grid gap-1.5 min-[360px]:gap-2 sm:mt-8 sm:gap-4 md:grid-cols-2">
+        {CONTACT_METHODS.map(m => (
+          <li key={m.label}>
+            <a
               href={m.href}
               target={m.href.startsWith('http') ? '_blank' : undefined}
               rel={m.href.startsWith('http') ? 'noopener noreferrer' : undefined}
               aria-label={`${m.label}: ${m.value}`}
-              className="glow-hover-lift"
-              style={{
-                display: 'block',
-                background: T.surface,
-                borderRadius: 16,
-                border: `1px solid ${T.border}`,
-                borderLeft: '3px solid transparent',
-                boxShadow: T.shadowMd,
-                padding: '2rem',
-                textDecoration: 'none',
-                color: 'inherit',
-                height: '100%',
-              }}
+              className="group flex h-full items-center gap-2 rounded-xl border border-yba-border bg-yba-surface px-3 py-2 min-[360px]:gap-3 min-[360px]:py-2.5 hover:border-white/30 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yba-dark sm:rounded-2xl sm:p-4 lg:gap-4 lg:p-5"
             >
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: T.accentLight, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', color: T.accent }}>
+              <span className="shrink-0 sm:grid sm:size-11 sm:place-items-center sm:rounded-xl sm:bg-yba-chip">
                 {m.icon}
-              </div>
-              <p style={{ fontFamily: T.inter, fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.muted, marginBottom: '0.375rem' }}>
-                {m.label}
-              </p>
-              <p style={{ fontFamily: T.manrope, fontSize: '1.125rem', fontWeight: 700, color: T.dark, letterSpacing: '-0.01em', marginBottom: '0.875rem', wordBreak: 'break-word' }}>
-                {m.value}
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontFamily: T.inter, fontSize: '0.875rem', fontWeight: 600, color: T.accent }}>
-                {m.cta}
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12h14M12 5l7 7-7 7"/>
-                </svg>
-              </div>
-            </GlowCard>
-            </TiltCard>
-            </BlurFade>
-          ))}
-        </div>
+              </span>
+              <span className="min-w-0">
+                <span className="flex flex-wrap items-baseline gap-x-2 text-xs leading-4 text-white/70 sm:text-sm">
+                  <span className="font-semibold">{m.label}</span>
+                  <span className="group-hover:underline">{m.cta}</span>
+                </span>
+                <span className="block font-manrope text-sm font-bold leading-5 [overflow-wrap:anywhere] min-[360px]:text-[0.9375rem] sm:mt-1 sm:text-base lg:text-lg">
+                  {m.value}
+                </span>
+              </span>
+              <IconArrowRight aria-hidden size={18} className="ml-auto shrink-0 text-white/70 group-hover:text-white" />
+            </a>
+          </li>
+        ))}
+      </ul>
 
-        {/* Info note */}
-        <BlurFade inView delay={0.4} yOffset={10}>
-          <div style={{ marginTop: '3rem', padding: '1.5rem 2rem', background: T.alt, borderRadius: 16, border: `1px solid ${T.border}`, display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: T.accent, flexShrink: 0, marginTop: '0.375rem' }} aria-hidden="true"/>
-            <p style={{ fontFamily: T.inter, fontSize: '0.9375rem', color: T.muted, lineHeight: 1.7 }}>
-              For <strong style={{ color: T.dark, fontWeight: 600 }}>partnership or sponsorship inquiries</strong>, feel free to reach out via email. We typically respond within 24–48 hours.
-            </p>
-          </div>
-        </BlurFade>
-      </section>
-    </div>
+      <p className="mt-4 text-sm text-white/70 sm:mt-6 sm:text-base">
+        We typically respond within 24–48 hours.
+      </p>
+    </section>
   )
 }
