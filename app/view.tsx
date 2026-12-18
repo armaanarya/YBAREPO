@@ -92,7 +92,7 @@ const CHIPS = ['Capital Markets','Digital Identity','CBDCs','Supply Chain','Heal
 export function HomeView() {
   const router = useRouter()
   return (
-    <div>
+    <div className="isolate">
       {/* ─── Hero ─────────────────────────────────────────────────────────── */}
       <div id="hero" className="relative">
       <Hero layout="default" className="min-h-[92svh] pt-20 pb-16 px-6">
