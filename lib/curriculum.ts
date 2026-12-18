@@ -331,6 +331,7 @@ export const LESSONS: Lesson[] = [
     slug: 'custody',
     number: 8,
     title: 'Who really holds your crypto?',
+    youtubeId: 'j5F2328MUaU',
     quiz: [
       {
         q: 'In episode two we met the private key. What does holding crypto really mean?',

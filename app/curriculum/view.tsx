@@ -9,6 +9,7 @@ import { TextStagger } from '@/components/ui/hero-animated'
 import { ParallaxLayer } from '@/components/ui/parallax-layer'
 import { StoryboardGrid, type StoryboardItem } from '@/components/site/storyboard/storyboard-grid'
 import { ChainArt, PeersArt, SundaysArt, VideoArt } from '@/components/site/storyboard/curriculum-art'
+import { PUBLISHED_LESSONS } from '@/lib/curriculum'
 import { T } from '@/lib/theme'
 
 const CURRICULUM: readonly StoryboardItem[] = [
@@ -115,13 +116,13 @@ export function CurriculumView() {
       <BlurFade inView delay={0.05} yOffset={12}>
         <Badge>Available Now</Badge>
         <TextStagger
-          text="Your first three blockchain lessons are here."
+          text="Learn blockchain with other students."
           as="h1"
           className="font-extrabold tracking-[-0.025em] leading-[1.07]"
           style={{ fontFamily: T.manrope, fontSize: 'clamp(2.25rem,5vw,3.75rem)', color: T.dark, marginTop: '1rem' }}
         />
         <p style={{ fontFamily: T.inter, fontSize: '1.0625rem', color: T.muted, lineHeight: 1.7, maxWidth: '52ch', marginTop: '1.25rem' }}>
-          Watch our first three video lessons on blockchain basics, transactions, and public vs. private blockchains, made by students for high schoolers. More lessons are on the way.
+          Explore {PUBLISHED_LESSONS.length} student-made videos, from how a blockchain works to who holds the keys to your crypto. Try a short quiz after each lesson.
         </p>
         <Link
           href="/curriculum/lessons"
