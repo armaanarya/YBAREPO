@@ -3,7 +3,6 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { T } from '@/lib/theme'
 import { NAV_LINKS } from '@/lib/site-nav'
 import { REGISTRATION_FORM_URL } from '@/lib/registration-link'
@@ -14,11 +13,6 @@ const linkStyle: React.CSSProperties = {
 }
 
 export function SiteFooter() {
-  const pathname = usePathname()
-  // The registration page intentionally has no footer (it was `page !== 'register'`
-  // in the old single-page App component).
-  if (pathname === '/register') return null
-
   return (
     <footer style={{ background: '#0a0a12', borderTop: `1px solid ${T.border}`, marginTop: '6rem', padding: 'clamp(2.5rem,5vw,4rem) clamp(1.25rem,4vw,3rem)' }}>
       <div style={{ maxWidth: 1160, margin: '0 auto' }}>

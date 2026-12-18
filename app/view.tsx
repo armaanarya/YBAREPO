@@ -8,7 +8,6 @@ import { BlurFade } from '@/components/ui/blur-fade'
 import { GridPattern } from '@/components/ui/grid-pattern'
 import { HeroDotFlow } from '@/components/site/hero-dot-flow'
 import { AnimatedContainer, Hero, TextStagger } from '@/components/ui/hero-animated'
-import { HoverGlowButton } from '@/components/ui/hover-glow-button'
 import { Marquee } from '@/components/ui/marquee'
 import { ParallaxLayer } from '@/components/ui/parallax-layer'
 import { T } from '@/lib/theme'
@@ -139,19 +138,19 @@ export function HomeView() {
 
           {/* CTAs */}
           <div className="relative z-10 flex gap-3 flex-wrap justify-center">
-            <HoverGlowButton
+            <a
+              href={REGISTRATION_FORM_URL}
               className="btn-press"
-              onClick={() => { track('button_click', 'home', { button: 'join_hero' }); window.location.assign(REGISTRATION_FORM_URL) }}
-              background={T.accent}
-              textColor={T.ctaText}
+              onClick={() => track('button_click', 'home', { button: 'join_hero' })}
               style={{
+                background: T.accent, color: T.ctaText,
                 fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 600,
                 borderRadius: 12, padding: '13px 30px',
                 boxShadow: '0 0 0 1px rgba(238,238,255,0.18), 0 4px 24px rgba(238,238,255,0.12)',
               }}
             >
               Join YBA →
-            </HoverGlowButton>
+            </a>
             <button
               className="btn-press"
               onClick={() => router.push('/about')}
@@ -225,15 +224,13 @@ export function HomeView() {
             </p>
           </BlurFade>
           <BlurFade delay={0.2} inView yOffset={8}>
-            <HoverGlowButton
+            <a
+              href={REGISTRATION_FORM_URL}
               className="btn-press"
-              onClick={() => window.location.assign(REGISTRATION_FORM_URL)}
-              background={T.cta}
-              textColor={T.ctaText}
-              style={{ fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 600, borderRadius: 10, padding: '14px 32px', whiteSpace: 'nowrap', boxShadow: '0 0 0 1px rgba(238,238,255,0.18)' }}
+              style={{ display: 'inline-block', background: T.cta, color: T.ctaText, fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 600, borderRadius: 10, padding: '14px 32px', whiteSpace: 'nowrap', boxShadow: '0 0 0 1px rgba(238,238,255,0.18)' }}
             >
               Join YBA →
-            </HoverGlowButton>
+            </a>
           </BlurFade>
         </div>
       </section>
