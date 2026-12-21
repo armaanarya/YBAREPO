@@ -1,0 +1,27 @@
+.founder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: clamp(28px, 6vw, 112px); align-items: end; padding-bottom: var(--band); }
+.founderPhoto { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--cut-l); background: var(--g1); }
+.founderText { display: grid; gap: clamp(24px, 3vw, 44px); }
+.role { margin-top: 14px; color: var(--fg-2); }
+.bio { display: grid; gap: 14px; max-width: 44ch; font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.45; }
+.social { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+
+.quote { display: grid; gap: clamp(36px, 5vw, 80px); }
+.quote blockquote { max-width: 20ch; }
+.quote p { justify-self: end; max-width: 46ch; }
+
+.officers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px clamp(12px, 1.6vw, 24px); margin-bottom: 36px; }
+.officers img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 0 32px 0 32px; background: var(--g1); margin-bottom: 18px; }
+.officers h3 { margin-bottom: 6px; }
+.officers p { font-size: 1.0625rem; line-height: 1.4; }
+
+.goals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(40px, 6vw, 112px); }
+.goalsBars { width: min(100%, 420px); }
+.goalsLabel { margin-bottom: 20px; }
+.goal { padding: clamp(18px, 2vw, 28px) 0; font-size: clamp(1.1875rem, 1.8vw, 1.625rem); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+
+@media (max-width: 1000px) { .officers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .founder, .goals { grid-template-columns: minmax(0, 1fr); }
+  .goalsBars { width: 200px; }
+}
+@media (max-width: 600px) { .officers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quote p { justify-self: start; } }

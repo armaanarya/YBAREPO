@@ -1,29 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Badge } from '@/components/site/badge'
-import { BlurFade } from '@/components/ui/blur-fade'
-import { T } from '@/lib/theme'
-import type { Lesson } from '@/lib/curriculum'
+import { IconArrowLeft, IconCheck, IconX } from '@tabler/icons-react'
+import { Button, Go } from '@/components/yba/Button'
+import { QUIZ_LESSONS, type Lesson } from '@/lib/curriculum'
+import styles from '../../curriculum.module.css'
 
 const LETTERS = ['A', 'B', 'C', 'D']
-
-const linkStyle: React.CSSProperties = {
-  display: 'inline-block', fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 600,
-  color: T.dark, textDecoration: 'underline', textUnderlineOffset: 4,
-}
-
-const ctaStyle: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '11px 22px',
-  background: T.cta, color: T.ctaText, borderRadius: 10, border: 0, cursor: 'pointer',
-  fontFamily: T.inter, fontWeight: 600, fontSize: '0.9375rem',
-}
-
-const ghostStyle: React.CSSProperties = {
-  ...ctaStyle, background: 'transparent', color: T.dark, border: `1px solid ${T.borderHover}`,
-}
 
 function resultLine(score: number, total: number) {
   if (score === total) return 'Perfect score. You know this lesson.'
@@ -74,158 +58,71 @@ export function QuizView({ lesson }: { lesson: Lesson }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [pick, next, answered, question])
 
+  // Focus management: the continue button takes focus once a question is answered
+  // (as before); a new question or the result takes focus when it appears.
+  const nextRef = useRef<HTMLDivElement>(null)
+  const questionRef = useRef<HTMLHeadingElement>(null)
+  const resultRef = useRef<HTMLDivElement>(null)
+  const shown = useRef({ index, done })
+  useEffect(() => {
+    if (!answered) return
+    // Bring the button into view only if it is off screen, so the answers stay visible.
+    nextRef.current?.querySelector('button')?.focus({ preventScroll: true })
+    nextRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [answered])
+  useEffect(() => {
+    if (shown.current.index === index && shown.current.done === done) return
+    shown.current = { index, done }
+    ;(done ? resultRef.current : questionRef.current)?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0 })
+  }, [index, done])
+
   const score = results.filter(Boolean).length
+  const position = QUIZ_LESSONS.findIndex(l => l.slug === lesson.slug)
+  const nextLesson = position >= 0 ? QUIZ_LESSONS[position + 1] : undefined
 
-  return (
-    <section style={{ maxWidth: 760, margin: '0 auto', padding: 'clamp(5rem,10vw,8rem) clamp(1.25rem,4vw,3rem) 4rem', minHeight: '65vh' }}>
-      <BlurFade inView delay={0.05} yOffset={12}>
-        <Link href="/curriculum/lessons?tab=quizzes" style={{ ...linkStyle, fontSize: '0.875rem' }}>
-          ← All quizzes
-        </Link>
-        <div style={{ marginTop: '1.5rem' }}>
-          <Badge>Lesson {lesson.number} quiz</Badge>
-        </div>
-        <h1 style={{ fontFamily: T.manrope, fontSize: 'clamp(2rem,4.5vw,3rem)', fontWeight: 800, color: T.dark, letterSpacing: '-0.025em', lineHeight: 1.1, marginTop: '1rem' }}>
-          {lesson.title}
-        </h1>
+  return <div className={`wrap ${styles.quiz}`}>
+    <Link className={styles.back} href="/curriculum/lessons?tab=quizzes"><IconArrowLeft size={22} stroke={2.25} aria-hidden="true" /><span>All quizzes</span></Link>
+    <h1 className={`d4 ${styles.quizTitle}`}>Lesson {lesson.number} quiz: {lesson.title}</h1>
 
-        {/* Progress: one segment per question */}
-        <div aria-hidden style={{ display: 'flex', gap: 6, marginTop: '2rem' }}>
-          {lesson.quiz.map((_, i) => {
-            const filled = i < results.length
-            return (
-              <div key={i} style={{ flex: 1, height: 4, borderRadius: 2, background: T.border, overflow: 'hidden' }}>
-                <motion.div
-                  initial={false}
-                  animate={{ width: filled ? '100%' : '0%' }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ height: '100%', background: results[i] === false ? T.muted : T.dark }}
-                />
-              </div>
-            )
-          })}
-        </div>
-      </BlurFade>
+    <div className={styles.progress} role="progressbar" aria-label="Quiz progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={results.length} aria-valuetext={done ? `Finished, ${score} of ${total} correct` : `Question ${index + 1} of ${total}`}>
+      {lesson.quiz.map((_, i) => <span key={i} className={i < results.length ? (results[i] ? styles.rightBar : styles.wrongBar) : i === index ? styles.nowBar : undefined} />)}
+    </div>
 
-      <div style={{ marginTop: '1.5rem', padding: 'clamp(1.25rem,3vw,2rem)', background: T.surface, borderRadius: 16, border: `1px solid ${T.border}` }}>
-        <AnimatePresence mode="wait" initial={false}>
-          {done ? (
-            <motion.div
-              key="result"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              role="status"
-            >
-              <p style={{ fontFamily: T.inter, fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.muted }}>Your score</p>
-              <p style={{ fontFamily: T.manrope, fontSize: 'clamp(3.5rem,10vw,5.5rem)', fontWeight: 800, color: T.dark, letterSpacing: '-0.04em', lineHeight: 1, marginTop: '0.75rem' }}>
-                {score}<span style={{ color: T.muted }}> / {total}</span>
-              </p>
-              <p style={{ fontFamily: T.inter, fontSize: '1.0625rem', color: T.dark, lineHeight: 1.6, marginTop: '1rem' }}>
-                {resultLine(score, total)}
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.75rem' }}>
-                <button type="button" onClick={restart} className="btn-press" style={ctaStyle}>Retake quiz</button>
-                {lesson.youtubeId && (
-                  <a href={`https://www.youtube.com/watch?v=${lesson.youtubeId}`} target="_blank" rel="noopener noreferrer" className="btn-press" style={ghostStyle}>
-                    Rewatch the video ↗
-                  </a>
-                )}
-              </div>
-              <Link href="/curriculum/lessons?tab=quizzes" style={{ ...linkStyle, marginTop: '1.5rem' }}>
-                Try another quiz →
-              </Link>
-            </motion.div>
-          ) : (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <p style={{ fontFamily: T.inter, fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.muted }}>
-                Question {index + 1} of {total}
-              </p>
-              <h2 id="quiz-q" style={{ fontFamily: T.manrope, fontSize: 'clamp(1.25rem,2.6vw,1.625rem)', fontWeight: 700, color: T.dark, lineHeight: 1.3, marginTop: '0.625rem' }}>
-                {question.q}
-              </h2>
-
-              <div role="group" aria-labelledby="quiz-q" style={{ display: 'grid', gap: '0.625rem', marginTop: '1.5rem' }}>
-                {question.options.map((opt, i) => {
-                  const isAnswer = i === question.answer
-                  const isPicked = i === picked
-                  const showRight = answered && isAnswer
-                  const showWrong = answered && isPicked && !isAnswer
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => pick(i)}
-                      disabled={answered}
-                      aria-pressed={isPicked}
-                      className={answered ? undefined : 'quiz-option'}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: '0.875rem', width: '100%', textAlign: 'left',
-                        padding: '0.875rem 1rem', borderRadius: 12, cursor: answered ? 'default' : 'pointer',
-                        fontFamily: T.inter, fontSize: '1rem', lineHeight: 1.45,
-                        background: showRight ? T.cta : 'transparent',
-                        color: showRight ? T.ctaText : T.dark,
-                        border: `1px ${showWrong ? 'dashed' : 'solid'} ${showRight ? T.cta : showWrong ? T.dark : T.border}`,
-                        opacity: answered && !showRight && !showWrong ? 0.45 : 1,
-                        transition: 'background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, color 0.2s ease',
-                      }}
-                    >
-                      <span
-                        aria-hidden
-                        style={{
-                          flex: 'none', width: 28, height: 28, borderRadius: 8, display: 'grid', placeItems: 'center',
-                          fontSize: '0.8125rem', fontWeight: 700,
-                          background: showRight ? T.ctaText : T.chip,
-                          color: showRight ? T.cta : T.dark,
-                        }}
-                      >
-                        {showRight ? '✓' : showWrong ? '✕' : LETTERS[i]}
-                      </span>
-                      <span style={{ textDecoration: showWrong ? 'line-through' : undefined }}>{opt}</span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              <AnimatePresence>
-                {answered && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    style={{ overflow: 'hidden' }}
-                  >
-                    <div role="status" style={{ marginTop: '1.25rem', padding: '1rem 1.125rem', background: T.alt, borderRadius: 12, border: `1px solid ${T.border}` }}>
-                      <p style={{ fontFamily: T.manrope, fontWeight: 800, fontSize: '1rem', color: T.dark }}>
-                        {picked === question.answer ? 'Correct.' : 'Not quite.'}
-                      </p>
-                      <p style={{ fontFamily: T.inter, fontSize: '0.9375rem', color: T.muted, lineHeight: 1.6, marginTop: '0.25rem' }}>
-                        {question.why}
-                      </p>
-                    </div>
-                    <button type="button" onClick={next} className="btn-press" style={{ ...ctaStyle, marginTop: '1.25rem' }} autoFocus>
-                      {index < total - 1 ? 'Next question →' : 'See my score →'}
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          )}
-        </AnimatePresence>
+    {done ? <div ref={resultRef} tabIndex={-1} role="status" className={styles.result}>
+      <p className={styles.score}><span className="sr-only">Your score: </span>{score}/{total}</p>
+      <p className="d3">{resultLine(score, total)}</p>
+      <div className={styles.lessonActions}>
+        <Button onClick={restart}>Retake quiz</Button>
+        {nextLesson
+          ? <Button variant="line" href={nextLesson.youtubeId ? `/curriculum/lessons#${nextLesson.slug}` : `/curriculum/quizzes/${nextLesson.slug}`}>{nextLesson.youtubeId ? 'Next lesson' : 'Next quiz'}</Button>
+          : <Button variant="line" href="/curriculum/lessons?tab=quizzes">Try another quiz</Button>}
+        {lesson.youtubeId && <Go href={`https://www.youtube.com/watch?v=${lesson.youtubeId}`} external>Rewatch the video</Go>}
       </div>
-
-      {!done && (
-        <p style={{ fontFamily: T.inter, fontSize: '0.8125rem', color: T.muted, marginTop: '1rem' }}>
-          Tip: press A–D to answer and Enter to continue.
-        </p>
-      )}
-    </section>
-  )
+      <p className="small quiet">Your score is not saved.</p>
+    </div> : <>
+      <p className={styles.count}>Question {index + 1} of {total}</p>
+      <h2 id="quiz-q" ref={questionRef} tabIndex={-1} className={`d3 ${styles.question}`}>{question.q}</h2>
+      <div role="group" aria-labelledby="quiz-q" className={styles.options}>
+        {question.options.map((option, i) => {
+          const right = answered && i === question.answer
+          const wrong = answered && i === picked && !right
+          return <button key={i} type="button" onClick={() => pick(i)} disabled={answered} aria-pressed={i === picked} className={`${styles.option} ${right ? styles.right : ''} ${wrong ? styles.wrong : ''}`}>
+            <span aria-hidden="true">{LETTERS[i]}</span>
+            <span className={styles.optionText}>{option}</span>
+            {right && <span><IconCheck size={26} stroke={3} aria-hidden="true" /><span className="sr-only">Correct answer</span></span>}
+            {wrong && <span><IconX size={26} stroke={3} aria-hidden="true" /><span className="sr-only">Your answer, incorrect</span></span>}
+          </button>
+        })}
+      </div>
+      {answered && <>
+        <div role="status" className={styles.feedback}>
+          <p className="d4">{picked === question.answer ? 'Correct.' : 'Not quite.'}</p>
+          <p>{question.why}</p>
+        </div>
+        <div ref={nextRef} className={styles.nextUp}><Button onClick={next}>{index < total - 1 ? 'Next question' : 'See my score'}</Button></div>
+      </>}
+      <p className={`small quiet ${styles.tip}`}>Tip: press A–D to answer and Enter to continue.</p>
+    </>}
+  </div>
 }

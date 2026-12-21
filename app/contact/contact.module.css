@@ -1,0 +1,12 @@
+.methods { display: grid; gap: 28px; padding-bottom: var(--band); }
+.methods a { display: grid; grid-template-columns: minmax(120px, 0.7fr) minmax(0, 3fr) auto; gap: 4px clamp(16px, 3vw, 48px); align-items: center; padding: clamp(18px, 2.2vw, 32px) 0; transition: padding 0.4s var(--out), background-color 0.2s, color 0.2s; }
+.label { font-weight: 600; }
+.value { font-size: clamp(1.25rem, 3.4vw, 3rem); overflow-wrap: anywhere; }
+.cta { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; white-space: nowrap; }
+@media (hover: hover) { .methods a:hover { padding-inline: 24px; background: var(--ink); color: var(--white); } }
+@media (max-width: 760px) {
+  .methods a { grid-template-columns: minmax(0, 1fr) auto; }
+  .label { grid-column: 1; }
+  .cta { grid-column: 2; grid-row: 1; font-size: 1rem; }
+  .value { grid-column: 1 / -1; }
+}

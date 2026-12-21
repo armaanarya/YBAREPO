@@ -1,0 +1,66 @@
+/* ─── Hero ───────────────────────────────────────────────────────────────────
+   The headline crosses the mark in difference mode: ink on paper, paper on ink. */
+.hero { position: relative; isolation: isolate; background: var(--white); overflow: clip; }
+.heroInner { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: min(calc(100svh - var(--nav-h)), 980px); padding-block: 40px clamp(28px, 3.4vw, 52px); }
+.heroMark { position: absolute; z-index: 0; top: 50%; right: clamp(-48px, -1.5vw, 0px); width: min(62vw, calc(100svh - 150px), 800px); aspect-ratio: 1; translate: 0 -56%; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.heroMark svg { display: block; width: 100%; height: 100%; }
+.heroTitle { position: relative; z-index: 1; max-width: 12ch; color: #fff; mix-blend-mode: difference; pointer-events: none; }
+.heroTitle span { display: block; }
+.heroFoot { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-top: clamp(24px, 3vw, 44px); pointer-events: none; }
+.heroFoot > * { pointer-events: auto; }
+.heroFoot :global(.lede) { max-width: 44ch; color: var(--ink); font-size: clamp(1.125rem, 1.4vw, 1.3125rem); }
+.heroActions { display: flex; flex-wrap: wrap; gap: 12px; flex: none; }
+
+/* ─── Learn. Apply. Build. ───────────────────────────────────────────────── */
+.pillarsGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 8vw, 140px); }
+.stage { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); display: grid; place-items: center; }
+.stageBars { width: min(100%, 68svh); }
+.pillarsTitle { padding-top: var(--band); color: var(--fg-2); }
+.step { display: grid; align-content: center; justify-items: start; gap: 20px; min-height: 78svh; }
+.step h3 { font-size: clamp(2rem, 4.4vw, 4.25rem); }
+
+/* ─── Lessons ────────────────────────────────────────────────────────────── */
+.lessons { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
+.screen { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--g1); border-radius: var(--cut-l); overflow: hidden; box-shadow: inset 0 0 0 1px var(--g2); }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 0 0 100%); transition: clip-path 0.55s var(--out), z-index 0s 0.55s; }
+.screen img:first-child { clip-path: inset(0); }
+.screen img[data-shown='true'] { clip-path: inset(0); z-index: 1; transition: clip-path 0.55s var(--out), z-index 0s; }
+.playChip { position: absolute; z-index: 2; left: 0; bottom: 0; display: inline-flex; align-items: center; gap: 12px; padding: 16px 28px 16px 24px; background: var(--ink); color: var(--white); font: 400 1.125rem/1 var(--font-display); border-radius: 0 22px 0 0; }
+.lessonList a { display: grid; grid-template-columns: 2.2ch minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 15px 12px 15px 0; font-size: clamp(1.125rem, 1.4vw, 1.3125rem); font-weight: 600; line-height: 1.25; transition: padding 0.4s var(--out), background-color 0.2s, color 0.2s; }
+.lessonNumber { font-variant-numeric: tabular-nums; color: var(--fg-2); font-weight: 500; }
+.after { margin-top: 28px; }
+@media (hover: hover) and (min-width: 1001px) {
+  .lessonList a[data-shown='true'] { padding-left: 18px; background: var(--ink); color: var(--white); border-radius: 0 14px 0 14px; }
+  .lessonList a[data-shown='true'] .lessonNumber { color: var(--white); }
+}
+
+/* ─── Events ─────────────────────────────────────────────────────────────── */
+.events { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px); align-items: end; padding-bottom: var(--band); }
+.event { display: grid; justify-items: start; gap: 18px; padding-top: 28px; border-top: 2px solid var(--ink); }
+.eventBars { width: min(100%, 460px); margin-block: -40px -20px; }
+
+/* Each industry sits on a bar cut like the ones in the mark. */
+.topics { display: flex; flex-wrap: wrap; gap: 10px; }
+.topics li { padding: 0.42em 0.8em 0.46em; background: var(--ink); color: var(--white); border-radius: 0 0.42em 0 0.42em; font: 400 clamp(1.25rem, 3.1vw, 2.75rem)/1.05 var(--font-display); letter-spacing: -0.02em; }
+
+.schools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px clamp(40px, 6vw, 112px); padding-block: var(--band); }
+.schoolRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 32px; align-items: baseline; padding: 24px 0; transition: background-color 0.2s, padding 0.4s var(--out); }
+@media (hover: hover) { .schoolRow:hover { background: var(--hover); padding-inline: 18px; } }
+
+@media (max-width: 1000px) {
+  .lessons, .events, .schools { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .heroInner { justify-content: flex-start; min-height: 0; padding-top: 12px; }
+  .heroMark { position: relative; top: auto; right: auto; translate: none; align-self: flex-end; width: min(86vw, 44svh, 420px); margin-right: -4vw; }
+  .heroTitle { margin-top: clamp(-120px, -13svh, -72px); font-size: clamp(2.5rem, 12.2vw, 5.5rem); }
+  .heroFoot { flex-direction: column; align-items: stretch; }
+
+  .pillarsGrid { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 40px; }
+  .stage { z-index: 1; height: 44svh; margin-inline: calc(var(--gutter) * -1); background: var(--g1); }
+  .stageBars { width: min(62vw, 34svh); }
+  .pillarsTitle { padding-top: 32px; }
+  .step { min-height: 52svh; align-content: start; padding-top: 40px; }
+  .schoolRow { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) { .heroActions > * { flex: 1 1 auto; } }

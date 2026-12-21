@@ -1,239 +1,136 @@
 'use client'
 
-import React, { useRef } from 'react'
-import { Badge } from '@/components/site/badge'
-import { HeroMark } from '@/components/site/hero-mark'
-import { PillarOrbit } from '@/components/site/pillar-orbit'
-import { BlurFade } from '@/components/ui/blur-fade'
-import { GridPattern } from '@/components/ui/grid-pattern'
-import { HeroDotFlow } from '@/components/site/hero-dot-flow'
-import { AnimatedContainer, Hero, TextStagger } from '@/components/ui/hero-animated'
-import { Marquee } from '@/components/ui/marquee'
-import { ParallaxLayer } from '@/components/ui/parallax-layer'
-import { T } from '@/lib/theme'
-import { track } from '@/lib/track'
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import { Bars, type BarsHandle } from '@/components/yba/Bars'
+import { Button, Go } from '@/components/yba/Button'
+import { Close, SectionHead } from '@/components/yba/PageHeader'
+import type { FigureName } from '@/lib/bars'
+import { PUBLISHED_LESSONS } from '@/lib/curriculum'
 import { REGISTRATION_FORM_URL } from '@/lib/registration-link'
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRouter } from 'next/navigation'
+import { track } from '@/lib/track'
+import styles from './home.module.css'
 
-// ─── Scroll Reveal Card ───────────────────────────────────────────────────────
-function ScrollRevealSection() {
-  const router = useRouter()
-  const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref as React.RefObject<HTMLElement>, offset: ['start end', 'end start'] })
-  const rotate = useTransform(scrollYProgress, [0, 0.5], [18, 0])
-  const scale  = useTransform(scrollYProgress, [0, 0.5], [0.92, 1])
-  const y      = useTransform(scrollYProgress, [0, 1], [0, -60])
+const PILLARS: { title: string; text: string; figure: FigureName }[] = [
+  { title: 'Blockchain basics', text: 'Learn how a shared transaction record works, why past entries are hard to change, and what decentralization means.', figure: 'chain' },
+  { title: 'Blockchain in use', text: 'Study blockchain uses in finance, digital identity, and supply chains, including where the technology falls short.', figure: 'barcode' },
+  { title: 'Student projects', text: 'Work on projects with other students and hear from people building in blockchain.', figure: 'wall' },
+]
+const TOPICS = ['Capital Markets', 'Digital Identity', 'CBDCs', 'Supply Chain', 'Healthcare', 'Media', 'DeFi', 'Stablecoins', 'Web3', 'NFTs']
 
-  return (
-    <section ref={ref} style={{ position: 'relative', padding: 'clamp(4rem,8vw,8rem) clamp(1.25rem,4vw,2rem)', overflow: 'hidden' }} aria-label="Curriculum preview">
-      {/* @ts-ignore */}
-      <motion.div style={{ translateY: y }}>
-        <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center', marginBottom: '3rem' }}>
-          <Badge>Curriculum</Badge>
-          <h2 style={{ fontFamily: T.manrope, fontSize: 'clamp(2.25rem,5vw,3.75rem)', fontWeight: 800, color: T.dark, letterSpacing: '-0.02em', lineHeight: 1.08, marginTop: '1rem' }}>
-            Learn blockchain<br />with other students.
-          </h2>
-          <p style={{ fontFamily: T.inter, fontSize: '1.0625rem', color: T.muted, lineHeight: 1.65, maxWidth: '48ch', margin: '1.25rem auto 0' }}>
-            Student-made lessons for high schoolers, starting with how blockchains work.
-          </p>
+function Hero() {
+  const bars = useRef<BarsHandle>(null)
+  return <section id="hero" className={styles.hero} aria-labelledby="home-title">
+    <div className={`wrap ${styles.heroInner}`}>
+      <button type="button" className={styles.heroMark} onClick={() => bars.current?.burst()} aria-label="Play the YBA logo animation">
+        <Bars ref={bars} figure="mark" from="loose" interactive />
+      </button>
+      <h1 id="home-title" className={`d1 ${styles.heroTitle}`}>Learn blockchain. <span>Build with other students.</span></h1>
+      <div className={styles.heroFoot}>
+        <p className="lede">YBA is a student-led community for high schoolers curious about blockchain. Learn the basics together, work on projects, and meet people in the field.</p>
+        <div className={styles.heroActions}>
+          <Button href={REGISTRATION_FORM_URL} onClick={() => track('button_click', 'home', { button: 'join_hero' })}>Join YBA</Button>
+          <Button href={`/curriculum/lessons#${PUBLISHED_LESSONS[0].slug}`} variant="line" onClick={() => track('button_click', 'home', { button: 'curriculum_preview' })}>Watch lesson 1</Button>
         </div>
-      </motion.div>
-
-      {/* Scroll-reveal card */}
-      <div style={{ perspective: '1200px', maxWidth: 900, margin: '0 auto' }}>
-        {/* @ts-ignore */}
-        <motion.div
-          style={{
-            rotateX: rotate, scale,
-            background: '#1a1d24',
-            borderRadius: 28, border: '1px solid rgba(255,255,255,0.08)',
-            boxShadow: '0 0 0 1px rgba(0,0,0,0.3), 0 40px 80px -20px rgba(0,0,0,0.5)',
-            padding: '4px',
-            transformOrigin: 'top center',
-          }}
-        >
-          {/* Window chrome */}
-          <div style={{ background: '#111318', borderRadius: 24, overflow: 'hidden' }}>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#ff5f57' }}/>
-              <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#ffbd2e' }}/>
-              <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#28ca41' }}/>
-              <span style={{ fontFamily: T.inter, fontSize: '0.75rem', color: 'rgba(255,255,255,0.3)', marginLeft: 8 }}>YBA Learning Platform</span>
-            </div>
-            <div style={{ padding: 'clamp(1.75rem,3vw,2.5rem)' }}>
-              <BlurFade inView delay={0.15} yOffset={6}>
-                <p style={{ fontFamily: T.inter, fontSize: '1rem', color: 'rgba(255,255,255,0.65)', lineHeight: 1.7, maxWidth: '56ch' }}>
-                  Start with “What is blockchain?” or pick a topic that interests you. Each video comes with a short quiz.
-                </p>
-                <button
-                  onClick={() => { track('button_click', 'home', { button: 'curriculum_preview' }); router.push('/curriculum/lessons') }}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginTop: '1.25rem', fontFamily: T.inter, fontWeight: 600, fontSize: '0.9375rem', color: 'rgba(255,255,255,0.9)', background: 'none', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.3)', cursor: 'pointer', padding: '0 0 2px' }}
-                >
-                  View all lessons →
-                </button>
-              </BlurFade>
-            </div>
-          </div>
-        </motion.div>
       </div>
-    </section>
-  )
+    </div>
+  </section>
 }
 
-const PILLARS = [
-  { title: 'Blockchain basics', desc: 'Learn how a shared transaction record works, why past entries are hard to change, and what decentralization means.' },
-  { title: 'Blockchain in use', desc: 'Study blockchain uses in finance, digital identity, and supply chains, including where the technology falls short.' },
-  { title: 'Student projects', desc: 'Work on projects with other students and hear from people building in blockchain.' },
-]
-const CHIPS = ['Capital Markets','Digital Identity','CBDCs','Supply Chain','Healthcare','Media','DeFi','Stablecoins','Web3','NFTs']
+/** One stage, three ideas: the bars rebuild themselves as each step reaches the middle of the screen. */
+function Pillars() {
+  const steps = useRef<(HTMLLIElement | null)[]>([])
+  const [active, setActive] = useState(0)
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.step))
+    }, { rootMargin: '-50% 0px -49% 0px' })
+    steps.current.forEach(step => step && observer.observe(step))
+    return () => observer.disconnect()
+  }, [])
 
+  return <section className={`band-grey ${styles.pillars}`} aria-labelledby="pillars-title">
+    <div className={`wrap ${styles.pillarsGrid}`}>
+      <div className={styles.stage}><Bars figure={PILLARS[active].figure} interactive className={styles.stageBars} /></div>
+      <div>
+        <h2 id="pillars-title" className={`d3 ${styles.pillarsTitle}`}>Learn. Apply. Build.</h2>
+        <ol>
+          {PILLARS.map((pillar, i) => <li key={pillar.title} data-step={i} ref={el => { steps.current[i] = el }} className={styles.step} data-active={i === active}>
+            <h3 className="d3">{pillar.title}</h3>
+            <p className="lede">{pillar.text}</p>
+            {i === 2 && <Go href="/about#goals">See our goals</Go>}
+          </li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+}
+
+/** The list drives the picture: point at or focus a lesson to see its frame. */
+function Lessons() {
+  const [shown, setShown] = useState(0)
+  const lesson = PUBLISHED_LESSONS[shown]
+  const open = () => track('button_click', 'home', { button: 'curriculum_preview' })
+  return <section className="band" aria-labelledby="lessons-title">
+    <div className="wrap">
+      <SectionHead id="lessons-title" title="Learn blockchain with other students.">
+        <p className="lede">Start with “What is blockchain?” or pick a topic that interests you. Each video comes with a short quiz.</p>
+      </SectionHead>
+      <div className={styles.lessons}>
+        <Link href={`/curriculum/lessons#${lesson.slug}`} className={styles.screen} onClick={open} aria-label={`Watch lesson ${lesson.number}: ${lesson.title}`}>
+          {PUBLISHED_LESSONS.map((item, i) => <Image key={item.slug} src={`/lessons/${item.slug}.webp`} alt="" width={1280} height={720} sizes="(max-width: 1000px) 100vw, 56vw" data-shown={i === shown} loading={i === 0 ? 'eager' : 'lazy'} />)}
+          <span className={styles.playChip}><IconPlayerPlayFilled size={22} aria-hidden="true" />Lesson {lesson.number}</span>
+        </Link>
+        <ol className={`rows ${styles.lessonList}`}>
+          {PUBLISHED_LESSONS.map((item, i) => <li key={item.slug}>
+            <Link href={`/curriculum/lessons#${item.slug}`} onPointerEnter={() => setShown(i)} onFocus={() => setShown(i)} onClick={open} data-shown={i === shown}>
+              <span className={styles.lessonNumber}>{item.number}</span><span>{item.title}</span>
+            </Link>
+          </li>)}
+        </ol>
+      </div>
+      <Go href="/curriculum" className={styles.after}>See the curriculum</Go>
+    </div>
+  </section>
+}
 
 export function HomeView() {
-  const router = useRouter()
-  return (
-    <div className="isolate">
-      {/* ─── Hero ─────────────────────────────────────────────────────────── */}
-      <div id="hero" className="relative">
-      <Hero layout="default" className="min-h-[92svh] pt-20 pb-16 px-6">
-        {/* Animated dot grid */}
-        <GridPattern />
-        {/* Black dotted shockwave, replayed on logo clicks */}
-        <HeroDotFlow />
+  return <>
+    <Hero />
+    <Pillars />
+    <Lessons />
 
-        {/* Noise grain overlay for premium texture */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute', inset: 0, pointerEvents: 'none',
-            backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.65\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\' opacity=\'0.04\'/%3E%3C/svg%3E")',
-            opacity: 0.4,
-          }}
-        />
+    <section className={`wrap ${styles.events}`} aria-label="Events">
+      <article className={styles.event}>
+        <Bars figure="code" interactive className={styles.eventBars} />
+        <h2 className="d3">YBA Hackathon Series</h2>
+        <p className="lede">Team up with students from other schools, then share your work with industry judges for feedback.</p>
+        <Go href="/hackathon">See the hackathon</Go>
+      </article>
+      <article className={styles.event}>
+        <h2 className="d3">Hear from people building in blockchain.</h2>
+        <p className="lede">Our planned Guest Speaker Series will give members a chance to ask blockchain developers and founders about their work and how they got started.</p>
+      </article>
+    </section>
 
-        {/* Content */}
-        <div className="relative z-10 flex flex-col items-center text-center gap-6 max-w-4xl mx-auto">
-          {/* Logo with a replayable dot wave; the box burst is in ANIMATION STORAGE */}
-          <div className="relative z-10">
-            <HeroMark />
-          </div>
-
-          {/* Headline — static, no entrance animation */}
-          <span
-            className="relative text-[clamp(2.75rem,6vw,5rem)] leading-[1.05] tracking-[-0.03em] font-extrabold"
-            style={{ fontFamily: T.manrope, color: T.dark }}
-          >
-            Learn blockchain. Build with other students.
-          </span>
-
-          {/* Subtitle */}
-          <AnimatedContainer transition={{ delay: 0.5 }}>
-            <p style={{
-              fontFamily: T.inter, fontSize: 'clamp(1rem,1.6vw,1.125rem)',
-              color: T.muted, lineHeight: 1.75, maxWidth: '52ch',
-            }}>
-              YBA is a student-led community for high schoolers curious about blockchain. Learn the basics together, work on projects, and meet people in the field.
-            </p>
-          </AnimatedContainer>
-
-          {/* CTAs */}
-          <div className="relative z-10 flex gap-3 flex-wrap justify-center">
-            <a
-              href={REGISTRATION_FORM_URL}
-              className="btn-press"
-              onClick={() => track('button_click', 'home', { button: 'join_hero' })}
-              style={{
-                background: T.accent, color: T.ctaText,
-                fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 600,
-                borderRadius: 12, padding: '13px 30px',
-                boxShadow: '0 0 0 1px rgba(238,238,255,0.18), 0 4px 24px rgba(238,238,255,0.12)',
-              }}
-            >
-              Join YBA →
-            </a>
-            <button
-              className="btn-press"
-              onClick={() => router.push('/about')}
-              style={{
-                fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 500,
-                background: 'rgba(238,238,255,0.05)', color: T.dark,
-                border: `1.5px solid ${T.border}`, borderRadius: 12,
-                padding: '13px 26px', cursor: 'pointer',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = T.borderHover; e.currentTarget.style.background = 'rgba(238,238,255,0.08)' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = T.border; e.currentTarget.style.background = 'rgba(238,238,255,0.05)' }}
-            >
-              See Our Goals
-            </button>
-          </div>
-        </div>
-      </Hero>
+    <section className="band band-grey" aria-labelledby="topics-title">
+      <div className="wrap">
+        <SectionHead id="topics-title" title="Industries we study" />
+        <ul className={styles.topics}>{TOPICS.map(topic => <li key={topic}>{topic}</li>)}</ul>
       </div>
+    </section>
 
-      <PillarOrbit items={PILLARS} />
+    <section className={`wrap ${styles.schools}`} aria-labelledby="schools-title">
+      <h2 id="schools-title" className="d3">Teachers, schools and sponsors</h2>
+      <ul className="rows">
+        <li><Link href="/institutions" className={styles.schoolRow}><span className="d4">Partners and sponsors</span><span className="quiet">Who works with YBA and sponsors YBA HACKS</span></Link></li>
+        <li><Link href="/newsletters" className={styles.schoolRow}><span className="d4">The YBA Monthly Update</span><span className="quiet">Read the October 2026 issue</span></Link></li>
+        <li><Link href="/articles" className={styles.schoolRow}><span className="d4">Articles by YBA students</span><span className="quiet">Introductions to blockchain, Bitcoin, Ethereum, smart contracts and stablecoins</span></Link></li>
+      </ul>
+    </section>
 
-      {/* Scroll-reveal curriculum section */}
-      <div id="curriculum-preview">
-      <ScrollRevealSection />
-      </div>
-
-      {/* Industry chips — staggered reveal */}
-      <section aria-label="Industries we cover" style={{ maxWidth: 1160, margin: '0 auto', padding: '0 clamp(1.25rem,4vw,3rem) clamp(3rem,5vw,4rem)' }}>
-        <BlurFade delay={0.05} inView yOffset={4}>
-          <p style={{ fontFamily: T.inter, fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.dark, opacity: 0.4, marginBottom: '1rem' }}>
-            Industries We Study
-          </p>
-        </BlurFade>
-        <ParallaxLayer speed={0.15}>
-          <Marquee speed={45}>
-            {CHIPS.map(c => (
-              <span
-                key={c}
-                className="chip"
-                style={{
-                  fontFamily: T.inter,
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  background: T.chip,
-                  color: T.dark,
-                  borderRadius: 999,
-                  padding: '7px 16px',
-                  display: 'inline-block',
-                  whiteSpace: 'nowrap',
-                  border: `1px solid ${T.border}`,
-                }}
-              >{c}</span>
-            ))}
-          </Marquee>
-        </ParallaxLayer>
-      </section>
-
-      <section id="apply" aria-label="Bridge to industry" style={{ background: T.alt, marginTop: '4rem', padding: 'clamp(3rem,6vw,5rem) clamp(1.25rem,4vw,3rem)', borderTop: `1px solid ${T.border}`, borderBottom: `1px solid ${T.border}`, position: 'relative', overflow: 'hidden' }}>
-        <div style={{ maxWidth: 1160, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2rem', position: 'relative', zIndex: 1 }}>
-          <BlurFade delay={0.05} inView yOffset={12} className="flex-1 min-w-[260px]">
-            <TextStagger
-              text="Hear from people building in blockchain."
-              stagger={0.02}
-              direction="bottom"
-              as="h2"
-              className="font-extrabold tracking-[-0.02em] leading-[1.08]"
-              style={{ fontFamily: T.manrope, fontSize: 'clamp(2rem,4vw,3rem)', color: T.dark }}
-            />
-            <p style={{ fontFamily: T.inter, fontSize: '1rem', color: T.muted, lineHeight: 1.7, maxWidth: '54ch', marginTop: '1.125rem' }}>
-              Our planned Guest Speaker Series will give members a chance to ask blockchain developers and founders about their work and how they got started.
-            </p>
-          </BlurFade>
-          <BlurFade delay={0.2} inView yOffset={8}>
-            <a
-              href={REGISTRATION_FORM_URL}
-              className="btn-press"
-              style={{ display: 'inline-block', background: T.cta, color: T.ctaText, fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 600, borderRadius: 10, padding: '14px 32px', whiteSpace: 'nowrap', boxShadow: '0 0 0 1px rgba(238,238,255,0.18)' }}
-            >
-              Join YBA →
-            </a>
-          </BlurFade>
-        </div>
-      </section>
-    </div>
-  )
+    <Close title="Come learn blockchain with students your age."><Button href={REGISTRATION_FORM_URL}>Join YBA</Button></Close>
+  </>
 }
