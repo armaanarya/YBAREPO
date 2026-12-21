@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
-import { Manrope, Inter } from 'next/font/google'
+import { Special_Gothic, Special_Gothic_Expanded_One } from 'next/font/google'
 import '../styles/globals.css'
-import { LenisProvider } from '@/components/ui/lenis-provider'
-import { SiteNav } from '@/components/site/site-nav'
-import { SiteFooter } from '@/components/site/site-footer'
+import { Footer } from '@/components/yba/Footer'
+import { Nav } from '@/components/yba/Nav'
 import { RouteEffects } from '@/components/site/route-effects'
 
-const manrope = Manrope({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-manrope', display: 'swap' })
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
+const gothic = Special_Gothic({ subsets: ['latin'], variable: '--font-gothic', display: 'swap' })
+const expanded = Special_Gothic_Expanded_One({ subsets: ['latin'], weight: '400', variable: '--font-gothic-expanded', display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://joinyba.org'),
@@ -42,15 +41,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
+    <html lang="en" className={`${gothic.variable} ${expanded.variable}`}>
       <body>
-        <LenisProvider />
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <RouteEffects />
-        {/* Nav and footer live here, outside app/template.tsx, so the transition
-            wrapper never becomes an ancestor of the position: fixed navbar. */}
-        <SiteNav />
+        {/* Nav and footer live here, outside app/template.tsx, so the route
+            transition never wraps the sticky bar. */}
+        <Nav />
         <main id="main-content">{children}</main>
-        <SiteFooter />
+        <Footer />
       </body>
     </html>
   )

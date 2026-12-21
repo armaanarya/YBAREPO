@@ -111,17 +111,8 @@ function ChainBlock({ cx }: { cx: number }) {
 }
 
 export function ChainArt() {
-  const id = useSvgId()
   return (
     <Art>
-      <defs>
-        <linearGradient id={`${id}-fade`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor={C.paper} />
-          <stop offset="0.55" stopColor={C.paper} />
-          <stop offset="1" stopColor={C.paper} stopOpacity={0} />
-        </linearGradient>
-      </defs>
-
       {/* Pending transactions */}
       <path d="M96,58 H476" stroke={C.line} strokeWidth={2} />
       <Sq x={96} y={58} size={6} fill={C.rule} />
@@ -158,7 +149,9 @@ export function ChainArt() {
         </g>
       </g>
       {/* Older blocks recede off the left edge */}
-      <rect x={0} y={110} width={150} height={100} fill={`url(#${id}-fade)`} />
+      <rect x={0} y={110} width={96} height={100} fill={C.ground} />
+      <rect x={96} y={110} width={18} height={100} fill={C.ground} opacity={0.66} />
+      <rect x={114} y={110} width={18} height={100} fill={C.ground} opacity={0.33} />
 
       {/* Ledger track */}
       <rect x={150} y={244} width={34} height={8} rx={2} fill={C.line} />

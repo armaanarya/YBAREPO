@@ -1,0 +1,36 @@
+/* Buttons wear the mark's corner cut; hovering swaps which corners are cut. */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; max-width: 100%; padding: 14px 28px; border: 2px solid var(--fg); border-radius: var(--cut); font: 600 1.125rem/1.2 var(--font-text); text-align: center; cursor: pointer; transition: border-radius 0.35s var(--out), background-color 0.2s, color 0.2s; }
+.solid { background: var(--fg); color: var(--bg); }
+.line { background: transparent; color: var(--fg); }
+@media (hover: hover) {
+  .button:hover { border-radius: 18px 0 18px 0; }
+  .line:hover { background: var(--fg); color: var(--bg); }
+}
+.button:active { border-radius: 0; }
+
+.go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.go span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+.go svg { flex: none; transition: transform 0.35s var(--out); }
+@media (hover: hover) { .go:hover svg { transform: translateX(6px); } }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+
+.pageHeader { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-block: clamp(48px, 7vw, 112px) clamp(64px, 8vw, 128px); }
+.pageHeaderText { display: grid; gap: clamp(20px, 2.4vw, 36px); justify-items: start; }
+.pageHeaderText .actions { margin-top: 8px; }
+.pageFigure { width: 100%; max-width: 520px; justify-self: end; }
+
+.sectionHead { display: grid; gap: 16px; margin-bottom: clamp(32px, 4.5vw, 64px); max-width: 60rem; }
+
+.close { overflow: clip; }
+.closeInner { position: relative; display: grid; gap: clamp(28px, 3vw, 44px); justify-items: start; padding-block: var(--band); }
+.closeInner h2 { max-width: 13ch; position: relative; z-index: 1; }
+.closeInner .actions { position: relative; z-index: 1; }
+.closeFigure { position: absolute; width: clamp(420px, 52vw, 820px); right: clamp(-220px, -9vw, -80px); top: 50%; translate: 0 -46%; color: #24242e; }
+
+@media (max-width: 860px) {
+  .pageHeader { grid-template-columns: minmax(0, 1fr); padding-top: 32px; gap: 36px; }
+  .pageFigure { order: -1; justify-self: start; max-width: min(58vw, 260px); }
+  .closeFigure { top: auto; bottom: -110px; translate: none; width: 380px; right: -150px; }
+}
+@media (max-width: 420px) { .actions > .button { width: 100%; } }

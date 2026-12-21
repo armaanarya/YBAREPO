@@ -1,14 +1,15 @@
 'use client'
 
-import { useEffect } from 'react'
-import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
-import { REGISTRATION_FORM_URL } from '@/lib/registration-link'
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { BlurFade } from '@/components/ui/blur-fade'
-import { TextStagger } from '@/components/ui/hero-animated'
-import { T } from '@/lib/theme'
-import { PUBLISHED_LESSONS, QUIZ_LESSONS } from '@/lib/curriculum'
+import { IconArrowLeft, IconArrowRight, IconPlayerPlayFilled } from '@tabler/icons-react'
+import { Button, Go } from '@/components/yba/Button'
+import { Close } from '@/components/yba/PageHeader'
+import { PUBLISHED_LESSONS, QUIZ_LESSONS, type Lesson } from '@/lib/curriculum'
+import { REGISTRATION_FORM_URL } from '@/lib/registration-link'
+import styles from '../curriculum.module.css'
 
 type Tab = 'videos' | 'quizzes'
 
@@ -17,51 +18,23 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'quizzes', label: `Quizzes (${QUIZ_LESSONS.length})` },
 ]
 
-const cardStyle: React.CSSProperties = {
-  padding: 'clamp(1.25rem,3vw,2rem)', background: T.surface, borderRadius: 16, border: `1px solid ${T.border}`,
-}
-
-const eyebrowStyle: React.CSSProperties = {
-  fontFamily: T.inter, fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.muted,
-}
-
-const ctaStyle: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '11px 22px',
-  background: T.cta, color: T.ctaText, borderRadius: 10, fontFamily: T.inter, fontWeight: 600, fontSize: '0.9375rem',
-}
-
-const linkStyle: React.CSSProperties = {
-  display: 'inline-block', fontFamily: T.inter, fontSize: '0.9375rem', fontWeight: 600, color: T.dark,
-  textDecoration: 'underline', textUnderlineOffset: 4,
-}
-
-function TabSwitch({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
-  return (
-    <div role="tablist" aria-label="Lesson content" style={{ display: 'inline-flex', gap: 4, padding: 4, marginTop: '2rem', background: T.chip, borderRadius: 12, border: `1px solid ${T.border}` }}>
-      {TABS.map(t => {
-        const active = t.id === tab
-        return (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={active}
-            aria-controls={`panel-${t.id}`}
-            onClick={() => onChange(t.id)}
-            className="btn-press"
-            style={{
-              padding: '9px 22px', borderRadius: 9, border: 0, cursor: 'pointer',
-              fontFamily: T.inter, fontWeight: 600, fontSize: '0.9375rem',
-              background: active ? T.cta : 'transparent', color: active ? T.ctaText : T.dark,
-            }}
-          >
-            {t.label}
-          </button>
-        )
-      })}
-    </div>
-  )
+/** Shows the lesson's own artwork; YouTube only loads once someone presses play. */
+function Player({ lesson }: { lesson: Lesson }) {
+  const [playing, setPlaying] = useState(false)
+  if (playing) return <div className={styles.player}>
+    <iframe
+      autoFocus
+      src={`https://www.youtube.com/embed/${lesson.youtubeId}?autoplay=1`}
+      title={`Lesson ${lesson.number}: ${lesson.title}`}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerPolicy="strict-origin-when-cross-origin"
+      allowFullScreen
+    />
+  </div>
+  return <button type="button" className={styles.player} onClick={() => setPlaying(true)} aria-label={`Play lesson ${lesson.number}: ${lesson.title}`}>
+    <Image src={`/lessons/${lesson.slug}.webp`} alt="" width={1280} height={720} sizes="(max-width: 1000px) 100vw, 66vw" />
+    <span className={`d4 ${styles.playChip}`}><IconPlayerPlayFilled size={24} aria-hidden="true" />Play</span>
+  </button>
 }
 
 function VideosPanel() {
@@ -76,85 +49,37 @@ function VideosPanel() {
     return () => cancelAnimationFrame(frame)
   }, [])
 
-  return (
-    <>
-      <nav id="lesson-list" aria-label="Video lessons" tabIndex={-1} className="mt-6 scroll-mt-28">
-        <ol className="grid gap-x-10 lg:grid-cols-2" style={{ fontFamily: T.inter }}>
-          {PUBLISHED_LESSONS.map(lesson => (
-            <li key={lesson.slug} className="border-t border-white/15">
-              <a
-                href={`#${lesson.slug}`}
-                className="group flex h-full min-h-14 items-center gap-3 px-2 py-3 font-medium hover:bg-white/5 focus-visible:outline-offset-2"
-                style={{ color: T.dark }}
-              >
-                <span className="text-sm tabular-nums text-white/60">
-                  <span className="sr-only">Lesson </span>{String(lesson.number).padStart(2, '0')}
-                </span>
-                {lesson.title}
-                <IconArrowDown aria-hidden size={18} className="ml-auto shrink-0 text-white/50 group-hover:text-white" />
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      {PUBLISHED_LESSONS.map(lesson => (
-        <article key={lesson.slug} id={lesson.slug} tabIndex={-1} className="mt-10 scroll-mt-28" style={cardStyle}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p style={eyebrowStyle}>Lesson {lesson.number}</p>
-            <a href="#lesson-list" className="inline-flex min-h-11 items-center gap-1 text-sm text-white/75 hover:text-white hover:underline">
-              Back to list <IconArrowUp aria-hidden size={16} />
-            </a>
-          </div>
-          <h2 style={{ fontFamily: T.manrope, fontSize: 'clamp(1.5rem,3vw,2rem)', fontWeight: 800, color: T.dark, marginTop: '0.5rem', marginBottom: '1.25rem' }}>
-            {lesson.title}
-          </h2>
-          <iframe
-            loading="lazy"
-            src={`https://www.youtube.com/embed/${lesson.youtubeId}`}
-            title={`Lesson ${lesson.number}: ${lesson.title}`}
-            style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 12 }}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem 1.5rem', marginTop: '1.25rem' }}>
-            <Link href={`/curriculum/quizzes/${lesson.slug}`} className="btn-press" style={ctaStyle}>
-              Take the Lesson {lesson.number} quiz →
-            </Link>
-            <a href={`https://www.youtube.com/watch?v=${lesson.youtubeId}`} target="_blank" rel="noopener noreferrer" style={linkStyle}>
-              Watch on YouTube ↗
-            </a>
-          </div>
-        </article>
-      ))}
-    </>
-  )
+  return <div className={styles.videos}>
+    <nav id="lesson-list" aria-label="Video lessons" tabIndex={-1} className={styles.index}>
+      <ol className="rows">
+        {PUBLISHED_LESSONS.map(lesson => <li key={lesson.slug}>
+          <a href={`#${lesson.slug}`}><span><span className="sr-only">Lesson </span>{lesson.number}</span><span>{lesson.title}</span></a>
+        </li>)}
+      </ol>
+    </nav>
+    <div>
+      {PUBLISHED_LESSONS.map(lesson => <article key={lesson.slug} id={lesson.slug} tabIndex={-1} className={styles.lesson}>
+        <h2 className="d3"><span><span className="sr-only">Lesson </span>{lesson.number}</span><span>{lesson.title}</span></h2>
+        <Player lesson={lesson} />
+        <div className={styles.lessonActions}>
+          <Button href={`/curriculum/quizzes/${lesson.slug}`}>Take the lesson {lesson.number} quiz</Button>
+          <Go href={`https://www.youtube.com/watch?v=${lesson.youtubeId}`} external>Watch on YouTube</Go>
+        </div>
+      </article>)}
+    </div>
+  </div>
 }
 
 function QuizzesPanel() {
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '1.25rem', marginTop: '2.5rem' }}>
-      {QUIZ_LESSONS.map((lesson, i) => (
-        <BlurFade key={lesson.slug} inView delay={0.05 + i * 0.05} yOffset={12}>
-          <Link
-            href={`/curriculum/quizzes/${lesson.slug}`}
-            className="btn-press quiz-card"
-            style={{ ...cardStyle, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 220 }}
-          >
-            <p style={eyebrowStyle}>Lesson {lesson.number} quiz</p>
-            <h2 style={{ fontFamily: T.manrope, fontSize: 'clamp(1.25rem,2.4vw,1.5rem)', fontWeight: 800, color: T.dark, lineHeight: 1.2, marginTop: '0.5rem' }}>
-              {lesson.title}
-            </h2>
-            <p style={{ fontFamily: T.inter, fontSize: '0.9375rem', color: T.muted, marginTop: '0.5rem' }}>
-              {lesson.quiz.length} questions · about 2 minutes
-            </p>
-            <span style={{ ...ctaStyle, alignSelf: 'flex-start', marginTop: 'auto' }}>Start quiz →</span>
-          </Link>
-        </BlurFade>
-      ))}
-    </div>
-  )
+  return <ul className={`rows ${styles.quizList}`}>
+    {QUIZ_LESSONS.map(lesson => <li key={lesson.slug}>
+      <Link href={`/curriculum/quizzes/${lesson.slug}`}>
+        <span className="d4"><span className="sr-only">Lesson </span>{lesson.number}</span>
+        <h2 className="d4">{lesson.title}</h2>
+        <span>{lesson.quiz.length} questions, about 2 minutes<IconArrowRight size={24} stroke={2.25} aria-hidden="true" /></span>
+      </Link>
+    </li>)}
+  </ul>
 }
 
 export function LessonsView() {
@@ -162,35 +87,25 @@ export function LessonsView() {
   const pathname = usePathname()
   const params = useSearchParams()
   const tab: Tab = params.get('tab') === 'quizzes' ? 'quizzes' : 'videos'
+  const setTab = (next: Tab) => router.replace(next === 'videos' ? pathname : `${pathname}?tab=${next}`, { scroll: false })
 
-  const setTab = (t: Tab) => {
-    router.replace(t === 'videos' ? pathname : `${pathname}?tab=${t}`, { scroll: false })
-  }
-
-  return (
-    <section style={{ maxWidth: 1160, margin: '0 auto', padding: 'clamp(5rem,10vw,8rem) clamp(1.25rem,4vw,3rem) 4rem', minHeight: '65vh' }}>
-      <BlurFade inView delay={0.05} yOffset={12}>
-        <Link href="/curriculum" style={linkStyle}>
-          ← Curriculum overview
-        </Link>
-        <TextStagger
-          text="All lessons"
-          as="h1"
-          className="font-extrabold tracking-[-0.025em] leading-[1.07]"
-          style={{ fontFamily: T.manrope, fontSize: 'clamp(2.25rem,5vw,3.75rem)', color: T.dark, marginTop: '1rem' }}
-        />
-        <p className="mt-4 text-base leading-relaxed text-white/70" style={{ fontFamily: T.inter }}>
-          We add new video lessons regularly.{' '}
-          <a href={REGISTRATION_FORM_URL} style={linkStyle}>Join YBA</a> to keep up with new videos and YBA news.
-        </p>
-        <div>
-          <TabSwitch tab={tab} onChange={setTab} />
+  return <>
+    <section className={`wrap ${styles.lessonsPage}`}>
+      <header className={styles.lessonsHead}>
+        <Link href="/curriculum" className={styles.back}><IconArrowLeft size={22} stroke={2.25} aria-hidden="true" /><span>Curriculum overview</span></Link>
+        <h1 className="d2">All lessons</h1>
+        <p className="lede">We add new video lessons regularly. <a href={REGISTRATION_FORM_URL} className="link">Join YBA</a> to keep up with new videos and YBA news.</p>
+        <div role="tablist" aria-label="Lesson content" className={styles.tabs} onKeyDown={event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          const next: Tab = tab === 'videos' ? 'quizzes' : 'videos'
+          setTab(next)
+          document.getElementById(`tab-${next}`)?.focus()
+        }}>
+          {TABS.map(({ id, label }) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={id === tab} aria-controls={`panel-${id}`} tabIndex={id === tab ? 0 : -1} onClick={() => setTab(id)} className="d4">{label}</button>)}
         </div>
-      </BlurFade>
-
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'videos' ? <VideosPanel /> : <QuizzesPanel />}
-      </div>
+      </header>
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>{tab === 'videos' ? <VideosPanel /> : <QuizzesPanel />}</div>
     </section>
-  )
+    <Close title="Learn it with students your age."><Button href={REGISTRATION_FORM_URL}>Join YBA</Button></Close>
+  </>
 }

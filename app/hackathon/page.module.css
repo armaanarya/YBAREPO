@@ -1,0 +1,28 @@
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: end; margin-bottom: clamp(40px, 5vw, 80px); }
+.head :global(.lede) { grid-column: 1 / -1; max-width: 48ch; }
+.soon { display: inline-flex; padding: 8px 16px 9px; border: 2px solid var(--fg); border-radius: var(--cut-s); font-weight: 600; line-height: 1.2; white-space: nowrap; justify-self: start; }
+
+/* Three real steps, in order, each starting a little lower than the last. */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); }
+.steps li { display: grid; align-content: start; gap: 16px; padding-top: 24px; border-top: 2px solid var(--fg); }
+.steps li:nth-child(2) { margin-top: clamp(0px, 4vw, 64px); }
+.steps li:nth-child(3) { margin-top: clamp(0px, 8vw, 128px); }
+.stepNumber { font: 400 clamp(4.5rem, 9vw, 9rem)/0.8 var(--font-display); letter-spacing: -0.04em; margin-bottom: 12px; }
+.steps h3 { font-size: clamp(1.5rem, 2.3vw, 2.125rem); }
+.steps p { color: var(--fg-2); max-width: 36ch; }
+
+.speakers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 72px) clamp(16px, 2vw, 32px); }
+.speakers h3 { margin: 20px 0 6px; }
+.speakers p { max-width: 46ch; }
+
+.workshops { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(40px, 6vw, 112px); }
+.workshopsHead { display: grid; gap: 20px; justify-items: start; align-content: start; }
+.workshop { display: grid; gap: 8px; padding: clamp(22px, 2.4vw, 34px) 0; }
+.workshop p { max-width: 52ch; }
+
+@media (max-width: 860px) {
+  .head { grid-template-columns: minmax(0, 1fr); }
+  .steps, .workshops { grid-template-columns: minmax(0, 1fr); }
+  .steps li:nth-child(n) { margin-top: 16px; }
+}
+@media (max-width: 640px) { .speakers { grid-template-columns: minmax(0, 1fr); } }
