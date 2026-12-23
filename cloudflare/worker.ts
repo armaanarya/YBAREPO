@@ -35,12 +35,14 @@ function route(request: Request, env: Env, preview: boolean): Response | Promise
 
   if (pathname === '/api/analytics' || pathname === '/api/signup') {
     if (method !== 'POST') return new Response(null, { status: 405 })
-    if (!preview && (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)) {
+    const configured = Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY)
+    // Without a database, page analytics are dropped quietly; a signup must say it was not saved.
+    if (!preview && !configured && pathname === '/api/signup') {
       return Response.json({ error: 'Database configuration unavailable' }, { status: 503 })
     }
 
     const getDatabase = () => {
-      if (preview) return null
+      if (preview || !configured) return null
       database ??= createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, {
         auth: { persistSession: false, autoRefreshToken: false },
       })
