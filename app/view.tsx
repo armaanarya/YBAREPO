@@ -15,7 +15,7 @@ import styles from './home.module.css'
 
 const PILLARS: { title: string; text: string; figure: FigureName }[] = [
   { title: 'Blockchain basics', text: 'Learn how a shared transaction record works, why past entries are hard to change, and what decentralization means.', figure: 'chain' },
-  { title: 'Blockchain in use', text: 'Study blockchain uses in finance, digital identity, and supply chains, including where the technology falls short.', figure: 'barcode' },
+  { title: 'Blockchain in use', text: 'Study blockchain uses in finance, digital identity, and supply chains, including where the technology falls short.', figure: 'uses' },
   { title: 'Student projects', text: 'Work on projects with other students and hear from people building in blockchain.', figure: 'wall' },
 ]
 const TOPICS = ['Capital Markets', 'Digital Identity', 'CBDCs', 'Supply Chain', 'Healthcare', 'Media', 'DeFi', 'Stablecoins', 'Web3', 'NFTs']
