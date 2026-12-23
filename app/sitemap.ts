@@ -3,6 +3,8 @@ import { NAV_LINKS } from '@/lib/site-nav'
 import { ARTICLES } from '@/lib/articles'
 import { QUIZ_LESSONS } from '@/lib/curriculum'
 
+export const dynamic = 'force-static'
+
 const BASE = 'https://joinyba.org'
 
 export default function sitemap(): MetadataRoute.Sitemap {
