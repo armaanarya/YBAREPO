@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
       compatibilityDate: '2026-12-01',
       compatibilityFlags: ['nodejs_compat'],
       workersDev: false,
-      domains: preview ? ['yba-preview-ac0906a.joinyba.org'] : [],
+      domains: preview ? ['yba-preview-ac0906a.joinyba.org'] : ['joinyba.org', 'www.joinyba.org'],
       previewUrls: false,
       assets: {
         htmlHandling: 'drop-trailing-slash',
