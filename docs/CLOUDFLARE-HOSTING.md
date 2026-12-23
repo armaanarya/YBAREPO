@@ -20,7 +20,7 @@ The export builds only the public application and uploads only the resulting HTM
 
 ## Production
 
-`joinyba.org` and `www.joinyba.org` moved from Vercel to the `yba-website` Worker on 2026-12-23. Both are Worker Custom Domains, listed in `cloudflare.config.ts`. **Merging to `main` does not update them.** Deploy from an up-to-date `main`:
+`joinyba.org` and `www.joinyba.org` moved from Vercel to the `yba-website` Worker on 2026-12-23. Both are Worker Custom Domains, listed in `cloudflare.config.ts`. Merging to `main` deploys them through `.github/workflows/cloudflare.yml`. To deploy by hand, use an up-to-date `main`:
 
 ```sh
 npm ci
@@ -41,8 +41,15 @@ If a new version is at fault, return the Worker to its previous version. To go b
 
 [Cloudflare Custom Domains setup and CNAME constraints](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 
-## Repeatable deployment
+## Automatic deployment
 
-The build writes `.cloudflare/output/v1`, which `cf deploy --prebuilt` consumes. Reuse the exact mode used at build time. To add GitHub delivery after rollout, build and typecheck without credentials in pull requests. Use a protected GitHub environment to deploy the validated production build from main. Give its account-scoped Cloudflare token only the Worker deployment permissions it needs and manage the one-time DNS cutover separately. Keep Supabase secrets on the production Worker and out of repository files, build artifacts, GitHub workflow logs, and preview.
+`.github/workflows/cloudflare.yml` typechecks, builds and dry-runs every pull request without credentials. A push to `main` runs the same steps, then deploys that build. To run it again, use **Run workflow** on the Actions tab, from `main`.
+
+The GitHub environment `cloudflare-production` accepts only `main` and holds:
+
+- `CLOUDFLARE_API_TOKEN` (secret): a token limited to Workers Scripts Edit on this account and Workers Routes Edit on `joinyba.org`.
+- `CLOUDFLARE_ACCOUNT_ID` (variable).
+
+The build writes `.cloudflare/output/v1`, which `cf deploy --prebuilt` consumes. Deploy with the same mode that was used to build. Keep credentials out of repository files, build artifacts and logs.
 
 [Cloudflare CLI in CI](https://developers.cloudflare.com/cf/ci/)
