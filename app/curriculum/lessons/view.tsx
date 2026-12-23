@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { IconArrowLeft, IconArrowRight, IconPlayerPlayFilled } from '@tabler/icons-react'
 import { Button, Go } from '@/components/yba/Button'
 import { Close } from '@/components/yba/PageHeader'
@@ -83,11 +83,11 @@ function QuizzesPanel() {
 }
 
 export function LessonsView() {
-  const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
   const tab: Tab = params.get('tab') === 'quizzes' ? 'quizzes' : 'videos'
-  const setTab = (next: Tab) => router.replace(next === 'videos' ? pathname : `${pathname}?tab=${next}`, { scroll: false })
+  // Tabs change client state only. Keep query links without requesting a new page payload.
+  const setTab = (next: Tab) => window.history.replaceState(null, '', next === 'videos' ? pathname : `${pathname}?tab=${next}`)
 
   return <>
     <section className={`wrap ${styles.lessonsPage}`}>
