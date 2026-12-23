@@ -42,13 +42,12 @@ const broken: Bar[] = chain.map((bar, i) => {
   return { ...bar, x: bar.x + dx, y: bar.y + dy, rot: bar.rot + dr }
 })
 
-/** Barcode: supply chains, identity, money. Twelve weights, one height. */
-const barcode: Bar[] = (() => {
-  const w = [92, 34, 62, 34, 118, 48, 34, 92, 34, 62, 118, 40]
-  const gap = (1080 - w.reduce((s, n) => s + n, 0)) / 11
-  let x = 60
-  return w.map((th, i) => { const bar = b(x + th / 2, 600, i % 11 === 0 ? 960 : 840, th, 90); x += th + gap; return bar })
-})()
+/** Blockchain in use: a chart for finance, an ID for identity, a truck for supply chains. */
+const uses: Bar[] = [
+  ...[290, 190, 430].map((len, i) => b(120 + i * 142, 490 - len / 2, len, 120, 90)),
+  b(700, 155, 190, 190), b(700, 381, 280, 218), b(1005, 310, 270, 76), b(960, 414, 180, 76),
+  b(380, 780, 640, 380), b(822, 830, 200, 280), b(1041, 890, 198, 160), b(250, 1084, 196, 196), b(960, 1084, 196, 196),
+]
 
 /** A wall going up, with the last brick on its way down. */
 const wall: Bar[] = [
@@ -108,7 +107,7 @@ const envelope: Bar[] = [
   b(120, 420, 190, 58), b(70, 560, 110, 58), b(120, 700, 190, 58), b(80, 840, 130, 58),
 ]
 
-export const FIGURES = { mark, loose, chain, broken, barcode, wall, play, people, code, temple, lines, paper, envelope } satisfies Record<string, Bar[]>
+export const FIGURES = { mark, loose, chain, broken, uses, wall, play, people, code, temple, lines, paper, envelope } satisfies Record<string, Bar[]>
 export type FigureName = keyof typeof FIGURES
 
 const n = (v: number) => Math.round(v * 100) / 100
