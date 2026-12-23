@@ -16,6 +16,8 @@ npm run cloudflare:deploy -- --mode preview
 
 The preview Worker and hostname are defined in `cloudflare.config.ts`. Preview responses carry `X-Robots-Tag: noindex`, while canonical URLs, robots.txt and sitemap continue to point to the public site. Analytics requests are validated, then dropped in preview. The legacy signup API validates input and cannot insert preview records. The website's signup links always go to the existing Google Form.
 
+The Worker runs for pages, redirects and the API. Cloudflare serves scripts, styles, fonts, images and `.txt` payloads directly, so they do not count toward the daily Worker request limit. `runWorkerFirst` in `cloudflare.config.ts` sets which paths skip the Worker, and `cloudflare/export.mjs` writes the `_headers` file that gives them their security and caching headers.
+
 The export builds only the public application and uploads only the resulting HTML, React Server Component payloads, and other static assets. In this build Next.js serves original site images instead of using the Vercel image optimizer. It still bundles the fonts and client code through the existing Next build.
 
 ## Production

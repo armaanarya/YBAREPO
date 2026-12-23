@@ -15,7 +15,10 @@ export default defineConfig(({ mode }) => {
       assets: {
         htmlHandling: 'drop-trailing-slash',
         notFoundHandling: '404-page',
-        runWorkerFirst: true,
+        // The Worker handles pages, redirects and the API. Files that match a "!" pattern are
+        // served directly, which does not count toward the daily Worker request limit.
+        // Their headers come from the _headers file written by cloudflare/export.mjs.
+        runWorkerFirst: ['/*', '!/_next/static/*', '!/*.png', '!/*.webp', '!/*.svg', '!/*.txt'],
       },
       env: { ASSETS: bindings.assets(), YBA_PREVIEW: bindings.text(preview ? '1' : '0') },
     },

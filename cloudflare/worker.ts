@@ -62,10 +62,6 @@ export default {
     const response = await route(request, env, preview)
     const headers = new Headers(response.headers)
     for (const { key, value } of securityHeaders()) headers.set(key, value)
-    // Next.js puts a content hash in these file names, so a cached copy never goes stale.
-    if (response.ok && new URL(request.url).pathname.startsWith('/_next/static/')) {
-      headers.set('Cache-Control', 'public, max-age=31536000, immutable')
-    }
     if (preview) headers.set('X-Robots-Tag', 'noindex')
     return new Response(response.body, { status: response.status, headers })
   },
