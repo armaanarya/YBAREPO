@@ -13,6 +13,7 @@ const officers = [
   { name: 'Arnav Mani', role: 'Engineering Lead', team: 'Curriculum', photo: '/officers/arnav-portrait.webp' },
   { name: 'Riday Appanagari', role: 'Head of Mentorship', team: 'Curriculum', photo: '/officers/riday-portrait.webp' },
   { name: 'Manas Patel', role: 'Marketing', team: 'Marketing', photo: '/officers/manas-portrait.webp' },
+  { name: 'Megan Hu', role: 'Marketing Associate', team: 'Marketing', photo: '/officers/megan-portrait.webp' },
   { name: 'Anay Kalchuri', role: 'Operations', team: 'Operations', photo: '/officers/anay-portrait.webp' },
 ]
 const goals = ['Launch first YBA Hackathon with 50+ participants', 'Host 10 Guest Speaker sessions in Year 1', 'Establish YBA chapters at 5+ schools', 'Partner with collegiate blockchain associations', 'Create a certified blockchain literacy curriculum for high school students']
@@ -55,7 +56,7 @@ export function AboutView() {
         <SectionHead title="Meet the officers"><p className="lede">Meet the students who run our lessons, outreach, and events.</p></SectionHead>
         <ul className={styles.officers} aria-label="YBA officers">
           {officers.map(o => <li key={o.name}>
-            <Image src={o.photo} alt="" width={640} height={640} sizes="(max-width: 700px) 50vw, 20vw" />
+            <Image src={o.photo} alt="" width={640} height={640} sizes="(max-width: 600px) 50vw, (max-width: 1200px) 33vw, 17vw" />
             <h3 className="d4">{o.name}</h3>
             <p>{o.role}</p>
             {o.team !== o.role && <p className="quiet">{o.team} team</p>}
