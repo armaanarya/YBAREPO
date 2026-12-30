@@ -371,6 +371,49 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
+  {
+    slug: 'oracles',
+    number: 9,
+    title: 'Oracles Explained',
+    quiz: [
+      {
+        q: 'You and Sam put a rainy day deal in a smart contract. Why can\'t the contract check the weather by itself?',
+        options: ['It only works on sunny days', 'Sam has to give it permission first', 'Checking the weather costs too much', 'It only sees what\'s written in the shared notebook'],
+        answer: 3,
+        why: 'A smart contract can\'t look out a window. It can\'t even open a website.',
+      },
+      {
+        q: 'On Ethereum, thousands of computers run the same contract. Why isn\'t each one allowed to look up the weather for itself?',
+        options: ['They all have to get the same answer', 'Weather websites don\'t let computers in', 'Only the first computer is connected to the internet', 'It would use up all the coins'],
+        answer: 0,
+        why: 'Contracts are closed off on purpose. If each computer checked for itself, some might see rain and some might see sun.',
+      },
+      {
+        q: 'What does an oracle do?',
+        options: ['Predicts what a coin will be worth next week', 'Fixes mistakes in a contract\'s code', 'Brings a fact in from outside and writes it in the notebook', 'Decides who is right when two people disagree'],
+        answer: 2,
+        why: 'An oracle is a messenger. It writes "Saturday, rain, yes," and the contract reads it.',
+      },
+      {
+        q: 'Aave is an app that lends crypto. What does it use Chainlink\'s oracle network to check?',
+        options: ['Your name and your age', 'What your collateral is worth', 'Whether you have a job', 'How many people use the app'],
+        answer: 1,
+        why: 'Collateral is the crypto you lock up to borrow. If its price falls too far, some of it can be taken to pay back the loan.',
+      },
+      {
+        q: 'In October 2022, a trader took crypto worth more than $110 million out of an app called Mango Markets. How?',
+        options: ['By guessing the app\'s password', 'By switching off the blockchain', 'By borrowing a friend\'s private key', 'By pushing up the price of one small coin'],
+        answer: 3,
+        why: 'A contract believes whatever its oracle says. In 30 minutes, the oracle\'s price for that coin multiplied by more than thirteen, and the app trusted it.',
+      },
+      {
+        q: 'Five oracles check a price. Four say about $2, and one says $90. The contract uses the median. What price does it get?',
+        options: ['$90, the highest answer', 'About $2, the answer in the middle', 'About $20, the average of all five', 'No price, because they don\'t agree'],
+        answer: 1,
+        why: 'Line the answers up and take the middle one, and one bad answer barely moves the result. It isn\'t perfect, though: the Mango trader bought on all three exchanges the oracle watched.',
+      },
+    ],
+  },
 ]
 
 // Lessons whose video is on YouTube (Videos tab, home page, curriculum page).
