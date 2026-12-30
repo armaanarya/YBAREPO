@@ -112,7 +112,7 @@ function Calendar() {
 
 export function CurriculumView() {
   return <>
-    <PageHeader figure="play" title="Learn blockchain with other students." lede={<>Explore {PUBLISHED_LESSONS.length} student-made videos, from how a blockchain works to who holds the keys to your crypto. Try a short quiz after each lesson.</>}>
+    <PageHeader figure="play" title="Learn blockchain with other students." lede={<>Explore {PUBLISHED_LESSONS.length} student-made videos, from how a blockchain works to how smart contracts get facts from the outside world. Try a short quiz after each lesson.</>}>
       <Button href="/curriculum/lessons">View all lessons</Button>
       <Button href={REGISTRATION_FORM_URL} variant="line">Join YBA</Button>
     </PageHeader>
