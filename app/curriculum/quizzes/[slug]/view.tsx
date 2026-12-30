@@ -9,9 +9,10 @@ import styles from '../../curriculum.module.css'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
-function resultLine(score: number, total: number) {
+function resultLine(score: number, total: number, hasVideo: boolean) {
   if (score === total) return 'Perfect score. You know this lesson.'
   if (score >= total - 1) return 'Nearly perfect. Nice work.'
+  if (!hasVideo) return 'Good start. Read the explanations as you go, then try again.'
   if (score >= total / 2) return 'Good start. Rewatch the video to fill in the gaps.'
   return 'Give the video another watch, then try again.'
 }
@@ -91,7 +92,7 @@ export function QuizView({ lesson }: { lesson: Lesson }) {
 
     {done ? <div ref={resultRef} tabIndex={-1} role="status" className={styles.result}>
       <p className={styles.score}><span className="sr-only">Your score: </span>{score}/{total}</p>
-      <p className="d3">{resultLine(score, total)}</p>
+      <p className="d3">{resultLine(score, total, Boolean(lesson.youtubeId))}</p>
       <div className={styles.lessonActions}>
         <Button onClick={restart}>Retake quiz</Button>
         {nextLesson
