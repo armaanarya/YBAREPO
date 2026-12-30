@@ -375,6 +375,7 @@ export const LESSONS: Lesson[] = [
     slug: 'oracles',
     number: 9,
     title: 'Oracles Explained',
+    youtubeId: 'E02RAVTaww4',
     quiz: [
       {
         q: 'You and Sam put a rainy day deal in a smart contract. Why can\'t the contract check the weather by itself?',
